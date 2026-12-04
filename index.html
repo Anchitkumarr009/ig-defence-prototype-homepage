@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IG Defence</title>
+    <meta
+      name="description"
+      content="IG Defence — Built in Bharat. Built for Bharat. Ready for the World."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE   calm, proud, cinematic — few words, big pictures
+   IDEA    a cockpit display: real flight footage under a quiet flight HUD, scrubbed by scroll
+   PICTURE photoreal aircraft footage drawn frame-by-frame on canvas, full bleed
+   COLOUR  night graphite, bone-white text, one saffron accent
+   TYPE    Chakra Petch headlines, IBM Plex Sans body, Plex Mono readouts */
+      :root {
+        color-scheme: dark;
+        --bg: #0b0b0a;
+        --ink: #ece7dc;
+        --dim: #a39e93;
+        --mute: #6d6a63;
+        --line: rgba(236, 231, 220, 0.14);
+        --acc: #ff8a1f;
+        --h: "Chakra Petch", Rajdhani, "Arial Narrow", system-ui, sans-serif;
+        --m: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.55 "IBM Plex Sans",
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--h);
+        font-weight: 600;
+        line-height: 1.02;
+        text-wrap: balance;
+        margin: 0;
+        text-transform: uppercase;
+      }
+      .mono {
+        font-family: var(--m);
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 46px;
+        padding: 0 20px;
+        border: 1px solid var(--ink);
+        font: 500 12px/1 var(--m);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      .btn:hover,
+      .btn:focus-visible {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .btn.acc {
+        background: var(--acc);
+        border-color: var(--acc);
+        color: #140b02;
+      }
+      .btn.acc:hover {
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      :focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 3px;
+      }
+      .band {
+        padding: clamp(64px, 9vw, 130px) max(5vw, 18px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      @media (pointer: fine) {
+        html.cx,
+        html.cx * {
+          cursor: none !important;
+        }
+      }
+      #cur {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 80;
+        pointer-events: none;
+        will-change: transform;
+        display: none;
+      }
+      html.cx #cur {
+        display: block;
+      }
+      #cur {
+        width: 44px;
+        height: 44px;
+        margin: -22px 0 0 -22px;
+      }
+      #cur svg {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        transition: transform 0.25s;
+      }
+      #cur .br {
+        transition:
+          transform 0.25s,
+          opacity 0.25s;
+        transform-origin: 22px 22px;
+        opacity: 0;
+      }
+      #cur.hot svg {
+        transform: scale(1.35);
+      }
+      #cur.hot .br {
+        opacity: 1;
+        transform: rotate(45deg);
+      }
+      #cur .lk {
+        position: absolute;
+        left: 30px;
+        top: -6px;
+        font: 500 9px/1 var(--m);
+        letter-spacing: 0.16em;
+        color: #ff8a1f;
+        opacity: 0;
+        transition: opacity 0.2s;
+        white-space: nowrap;
+      }
+      #cur.hot .lk {
+        opacity: 1;
+      }
+
+      .pls {
+        position: fixed;
+        z-index: 79;
+        pointer-events: none;
+        width: 12px;
+        height: 12px;
+        margin: -6px 0 0 -6px;
+        border: 1.5px solid #ff8a1f;
+        border-radius: 50%;
+        animation: pls 0.6s ease-out forwards;
+      }
+      @keyframes pls {
+        to {
+          transform: scale(6);
+          opacity: 0;
+        }
+      }
+    </style>
+    <div id="cur" aria-hidden="true">
+      <svg viewBox="0 0 44 44" fill="none" stroke="#ece7dc" stroke-width="1.4">
+        <circle cx="22" cy="22" r="13" stroke-opacity=".55" stroke-dasharray="3 4" />
+        <path d="M22 2v9M22 33v9M2 22h9M33 22h9" />
+        <circle cx="22" cy="22" r="1.8" fill="#ff8a1f" stroke="none" />
+        <g class="br" stroke="#ff8a1f" stroke-width="1.8">
+          <path d="M8 14V8h6M30 8h6v6M36 30v6h-6M14 36H8v-6" />
+        </g></svg
+      ><span class="lk">LOCK</span>
+    </div>
+
+    <style>
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: grid;
+        place-items: center;
+        pointer-events: auto;
+      }
+      #boot .sh {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 50.5%;
+        background: #060807;
+        transition: transform 1.1s cubic-bezier(0.77, 0, 0.18, 1);
+      }
+      #boot .sh.t {
+        top: 0;
+      }
+      #boot .sh.b {
+        bottom: 0;
+      }
+      #boot.out .sh {
+        box-shadow: 0 0 0 1px rgba(57, 255, 138, 0.4);
+      }
+      #boot.out .sh.t {
+        transform: translateY(-101%);
+      }
+      #boot.out .sh.b {
+        transform: translateY(101%);
+      }
+      #boot.gone {
+        display: none;
+      }
+      .bx {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: auto minmax(0, 340px);
+        gap: clamp(24px, 5vw, 72px);
+        align-items: center;
+        padding: 24px;
+        transition:
+          opacity 0.5s,
+          transform 0.9s;
+      }
+      #boot.out .bx {
+        opacity: 0;
+        transform: scale(1.25);
+      }
+      #bRad {
+        width: min(52vh, 46vw, 460px);
+        aspect-ratio: 1;
+        display: block;
+      }
+      .bw img {
+        width: min(300px, 70vw);
+        height: auto;
+        display: block;
+        margin-bottom: 28px;
+      }
+      .bw .row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--dim);
+        margin-bottom: 10px;
+      }
+      .bw .pct {
+        font: 600 clamp(52px, 9vw, 88px)/1 var(--h);
+        margin: 6px 0 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        height: 2px;
+        background: var(--line);
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: #39ff8a;
+        box-shadow: 0 0 12px #39ff8a;
+        transition: width 0.2s;
+      }
+      .bw .log {
+        margin-top: 16px;
+        color: var(--mute);
+        min-height: 6.2em;
+        font: 11px/1.75 var(--m);
+        letter-spacing: 0.08em;
+      }
+      .bw .log b {
+        color: #39ff8a;
+        font-weight: 500;
+      }
+      #bSkip {
+        margin-top: 18px;
+        background: none;
+        border: 1px solid var(--line);
+        color: var(--dim);
+        font: 500 11px/1 var(--m);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        min-height: 40px;
+        padding: 0 16px;
+        cursor: pointer;
+      }
+      #bSkip:hover {
+        color: var(--ink);
+        border-color: var(--ink);
+      }
+      @media (max-width: 760px) {
+        .bx {
+          grid-template-columns: minmax(0, 1fr);
+          justify-items: center;
+          text-align: left;
+        }
+        #bRad {
+          width: min(70vw, 320px);
+        }
+        .bw {
+          width: min(340px, 86vw);
+        }
+      }
+    </style>
+    <div id="boot" role="status" aria-live="polite">
+      <div class="sh t"></div>
+      <div class="sh b"></div>
+      <div class="bx">
+        <canvas id="bRad" aria-hidden="true"></canvas>
+        <div class="bw">
+          <img
+            src="logo-white.png"
+            alt="IG Defence — For the Nation with Precision"
+            width="1029"
+            height="180"
+          />
+          <div class="row mono"><span>Sector scan</span><span id="bSeq">0/200</span></div>
+          <div class="row mono"><span>Flight footage</span><span id="bKb">0.0 MB</span></div>
+          <div class="pct" id="bPct">0%</div>
+          <div class="bar"><i id="bBar"></i></div>
+          <div class="log" id="bLog"></div>
+          <button id="bSkip" type="button">Enter site</button>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      nav.top {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px max(4vw, 16px);
+        background: linear-gradient(rgba(11, 11, 10, 0.8), transparent);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font: 700 17px/1 var(--h);
+        letter-spacing: 0.12em;
+      }
+      .logo img {
+        height: 44px;
+        width: auto;
+        display: block;
+      }
+      @media (max-width: 600px) {
+        .logo img {
+          height: 28px;
+        }
+        nav.top .btn {
+          white-space: nowrap;
+          padding: 0 10px;
+          font-size: 10px;
+          letter-spacing: 0.1em;
+        }
+      }
+      nav.top ul {
+        display: flex;
+        gap: 28px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      nav.top ul a {
+        text-decoration: none;
+        color: var(--dim);
+        font: 500 11px/1 var(--m);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        padding: 12px 0;
+      }
+      nav.top ul a:hover {
+        color: var(--ink);
+      }
+      @media (max-width: 760px) {
+        nav.top ul {
+          display: none;
+        }
+        nav.top .btn {
+          min-height: 40px;
+          padding: 0 14px;
+          font-size: 11px;
+        }
+      }
+    </style>
+    <nav class="top" aria-label="Main">
+      <a class="logo" href="#top" aria-label="IG Defence home"
+        ><img
+          src="logo-white.png"
+          alt="IG Defence — For the Nation with Precision"
+          width="1029"
+          height="180"
+      /></a>
+      <ul>
+        <li><a href="#systems">Systems</a></li>
+        <li><a href="#doctrine">Indigenous</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a class="btn" href="#contact">Request briefing</a>
+    </nav>
+
+    <style>
+      #sector {
+        position: relative;
+        height: 900vh;
+      }
+      .stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100svh;
+        overflow: hidden;
+        background: #050505;
+      }
+      .stage canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .vig {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(120% 90% at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.65)),
+          linear-gradient(90deg, rgba(5, 5, 5, 0.75), rgba(5, 5, 5, 0.2) 45%, transparent 62%),
+          linear-gradient(0deg, rgba(5, 5, 5, 0.7), transparent 32%);
+      }
+      .scan {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.18;
+        mix-blend-mode: overlay;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.08) 0 1px,
+          transparent 1px 3px
+        );
+      }
+      .grain {
+        position: absolute;
+        inset: -50%;
+        pointer-events: none;
+        opacity: 0.06;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        animation: gr 1s steps(4) infinite;
+      }
+      @keyframes gr {
+        25% {
+          transform: translate(-5%, 3%);
+        }
+        50% {
+          transform: translate(4%, -4%);
+        }
+        75% {
+          transform: translate(-3%, -2%);
+        }
+      }
+      .ch {
+        position: absolute;
+        left: max(5vw, 18px);
+        bottom: clamp(100px, 15vh, 160px);
+        width: min(820px, 88vw);
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.6s,
+          transform 0.6s;
+        pointer-events: none;
+      }
+      .ch.on {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+      }
+      .ch h1,
+      .ch h2,
+      .ch p {
+        text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+      }
+      @media (min-width: 901px) {
+        .ch[data-s="0"] {
+          left: auto;
+          right: max(5vw, 18px);
+          text-align: right;
+          width: min(560px, 42vw);
+        }
+        .ch[data-s="0"] h1 {
+          font-size: clamp(36px, 4.3vw, 62px);
+        }
+        .ch[data-s="0"] .eb {
+          justify-content: flex-end;
+        }
+        .ch[data-s="0"] p {
+          margin-left: auto;
+        }
+      }
+      .ch .eb {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--acc);
+        margin-bottom: 16px;
+      }
+      .ch .eb::before {
+        content: "";
+        width: 28px;
+        height: 1px;
+        background: currentColor;
+      }
+      .ch h1 {
+        font-size: clamp(40px, 5.8vw, 84px);
+      }
+      .ch h1 span {
+        display: block;
+        color: var(--dim);
+      }
+      .ch h2 {
+        font-size: clamp(36px, 5.4vw, 72px);
+      }
+      .ch p {
+        color: #d8d2c6;
+        max-width: 50ch;
+        margin: 18px 0 0;
+        font-size: 17px;
+      }
+      .ch .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+      }
+      .cue {
+        position: absolute;
+        left: max(5vw, 18px);
+        bottom: 64px;
+        color: var(--dim);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: opacity 0.4s;
+      }
+      .cue i {
+        width: 1px;
+        height: 26px;
+        background: linear-gradient(var(--acc), transparent);
+        animation: cue 1.6s infinite;
+        transform-origin: top;
+      }
+      @keyframes cue {
+        0% {
+          transform: scaleY(0);
+        }
+        60% {
+          transform: scaleY(1);
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      .hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .cross {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 120px;
+        height: 120px;
+        transform: translate(-50%, -50%);
+        opacity: 0.55;
+      }
+      .cross svg {
+        width: 100%;
+        height: 100%;
+      }
+      .tape {
+        position: absolute;
+        left: 50%;
+        top: 78px;
+        transform: translateX(-50%);
+        width: min(460px, 60vw);
+        height: 30px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--line);
+        -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+        mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+      }
+      .tape div {
+        position: absolute;
+        top: 2px;
+        white-space: nowrap;
+        font: 10px/1 var(--m);
+        color: var(--dim);
+        letter-spacing: 0.1em;
+        will-change: transform;
+      }
+      .tape::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        width: 1px;
+        height: 12px;
+        background: var(--acc);
+      }
+      .side {
+        position: absolute;
+        top: 122px;
+        font: 10px/1.8 var(--m);
+        color: var(--dim);
+        letter-spacing: 0.12em;
+      }
+      .side b {
+        display: block;
+        font: 500 16px/1.1 var(--m);
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0;
+      }
+      .side.l {
+        left: max(5vw, 18px);
+      }
+      .side.r {
+        left: calc(max(5vw, 18px) + 110px);
+      }
+      .rail {
+        position: absolute;
+        right: max(4vw, 16px);
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-end;
+      }
+      .rail a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--mute);
+        text-decoration: none;
+        pointer-events: auto;
+        font: 500 10px/1 var(--m);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        min-height: 22px;
+      }
+      .rail a::after {
+        content: "";
+        width: 8px;
+        height: 1px;
+        background: currentColor;
+        transition: width 0.3s;
+      }
+      .rail a.on {
+        color: var(--ink);
+      }
+      .rail a.on::after {
+        width: 26px;
+        background: var(--acc);
+      }
+      .tele {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding: 12px max(4vw, 16px);
+        border-top: 1px solid var(--line);
+        background: rgba(8, 8, 7, 0.66);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        color: var(--mute);
+      }
+      .tele b {
+        font-weight: 500;
+        color: var(--ink);
+        margin-left: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .tele b.a {
+        color: var(--acc);
+      }
+      .tele .g {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      .mrad {
+        position: absolute;
+        right: max(4vw, 16px);
+        top: 84px;
+        width: min(190px, 18vw);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 1px rgba(57, 255, 138, 0.18),
+          0 10px 40px rgba(0, 0, 0, 0.6);
+      }
+      .mrad canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        border-radius: 50%;
+      }
+      .mrad span {
+        position: absolute;
+        left: 50%;
+        top: calc(100% + 6px);
+        transform: translateX(-50%);
+        white-space: nowrap;
+        color: #39ff8a;
+        font: 500 9px/1 var(--m);
+        letter-spacing: 0.16em;
+      }
+      @media (max-width: 1000px) {
+        .mrad {
+          width: 130px;
+        }
+      }
+      @media (max-width: 600px) {
+        .mrad {
+          width: 96px;
+          right: 12px;
+          bottom: auto;
+          top: 72px;
+        }
+        .mrad span {
+          display: none;
+        }
+      }
+      @media (max-width: 1000px) {
+        .side,
+        .tape {
+          display: none;
+        }
+        .cross {
+          top: 36%;
+          width: 90px;
+          height: 90px;
+        }
+      }
+      @media (max-width: 600px) {
+        .rail,
+        .tele .hide {
+          display: none;
+        }
+        .ch {
+          bottom: 96px;
+        }
+        .ch p {
+          font-size: 16px;
+        }
+        #sector {
+          height: 700vh;
+        }
+      }
+    </style>
+    <section id="sector" aria-label="IG Defence film">
+      <div class="stage" id="top">
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <div class="vig"></div>
+        <div class="scan"></div>
+        <div class="grain"></div>
+        <div class="hud" aria-hidden="true">
+          <div class="tape"><div id="tape"></div></div>
+          <div class="cross">
+            <svg viewBox="0 0 120 120" fill="none" stroke="#ece7dc" stroke-width="1">
+              <path d="M10 34V10h24M86 10h24v24M110 86v24H86M34 110H10V86" />
+              <path d="M60 48v8M60 64v8M48 60h8M64 60h8" />
+              <circle cx="60" cy="60" r="1.5" fill="#ff8a1f" stroke="none" />
+            </svg>
+          </div>
+          <div class="side l">ALT FT<b id="hAlt">00000</b>GS KT<b id="hSpd">000</b></div>
+          <div class="side r">HDG<b id="hHdg">000°</b>PITCH<b id="hPit">+0.0°</b></div>
+          <div class="rail" id="rail"></div>
+        </div>
+
+        <div class="ch" data-s="0">
+          <div class="eb mono">Indigenous defence technology</div>
+          <h1>Built in Bharat. <span>Built for Bharat.</span></h1>
+          <p>Ready for the world.</p>
+        </div>
+        <div class="ch" data-s="1">
+          <div class="eb mono">SKYHAWK · VTOL fixed-wing UAV</div>
+          <h2>Vertical lift. Fixed-wing reach.</h2>
+          <p>Takes off without a runway and cruises like an aircraft, over Himalayan terrain.</p>
+        </div>
+        <div class="ch" data-s="2">
+          <div class="eb mono">JAGA MAX · Tethered drone</div>
+          <h2>Always on watch.</h2>
+          <p>
+            A tethered platform built for persistent overwatch above a post, a perimeter or a convoy
+            halt.
+          </p>
+        </div>
+        <div class="ch" data-s="3">
+          <div class="eb mono">GAJA · Heavy-lift drone</div>
+          <h2>Carries the load where roads end.</h2>
+          <p>Logistics for high-altitude posts, designed and built in India.</p>
+        </div>
+        <div class="ch" data-s="4">
+          <div class="eb mono">IG Defence</div>
+          <h2>For the Nation with Precision.</h2>
+          <p>
+            One indigenous stack, from design bench to deployment, with support from the people who
+            built it.
+          </p>
+          <div class="cta">
+            <a class="btn acc" href="#systems">Explore systems</a
+            ><a class="btn" href="#contact">Request a briefing</a>
+          </div>
+        </div>
+
+        <div class="cue mono" id="cue"><i></i>Scroll to fly</div>
+        <div class="tele mono">
+          <div class="g">
+            <span>Chapter<b class="a" id="tCh">Origin</b></span
+            ><span class="hide">Frame<b id="tFr">001/200</b></span
+            ><span class="hide">Sector<b>IN</b></span>
+          </div>
+          <div class="g">
+            <span>IST<b id="tClk">--:--:--</b></span
+            ><span>Sequence<b id="tPc">000%</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      .sys h2,
+      .doc h2,
+      .ct h2 {
+        font-size: clamp(34px, 4.6vw, 56px);
+      }
+      .lede {
+        color: var(--dim);
+        max-width: 60ch;
+        margin: 18px 0 0;
+        font-size: 17px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        margin-top: 48px;
+      }
+      .card {
+        background: var(--bg);
+        display: flex;
+        flex-direction: column;
+      }
+      .card .im {
+        aspect-ratio: 16/9;
+        transition: transform 0.8s;
+        background: #111 center/cover no-repeat;
+        position: relative;
+        overflow: hidden;
+      }
+      .card .im::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg, rgba(11, 11, 10, 0.9), transparent 55%);
+      }
+      .card .im span {
+        position: absolute;
+        left: 16px;
+        bottom: 12px;
+        z-index: 1;
+        color: var(--acc);
+      }
+      .card .bd {
+        padding: 20px 18px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+      }
+      .card h3 {
+        font-size: 22px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--dim);
+        font-size: 15px;
+      }
+      .card a {
+        margin-top: auto;
+        padding-top: 10px;
+        color: var(--ink);
+        text-decoration: none;
+        border-top: 1px solid var(--line);
+      }
+      .card a:hover {
+        color: var(--acc);
+      }
+      .card:hover .im {
+        transform: scale(1.04);
+      }
+      @media (max-width: 1000px) {
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .cards {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+    <section class="band sys" id="systems">
+      <div class="wrap">
+        <div class="mono" style="color: var(--acc)">Systems</div>
+        <h2 style="margin-top: 14px">Six systems. One indigenous stack.</h2>
+        <p class="lede">
+          Each line is designed and manufactured in India and built to work alongside the others.
+          Full specifications are shared in a briefing.
+        </p>
+        <div class="cards" id="cards"></div>
+      </div>
+    </section>
+
+    <style>
+      .doc {
+        position: relative;
+        overflow: hidden;
+        border-top: 1px solid var(--line);
+      }
+      .doc .bg {
+        position: absolute;
+        inset: 0;
+        background: #111 center/cover no-repeat;
+        opacity: 0.28;
+      }
+      .doc .bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, var(--bg) 20%, rgba(11, 11, 10, 0.4));
+      }
+      .doc .wrap {
+        position: relative;
+      }
+      .doc .dv {
+        font-family: var(--h);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: clamp(20px, 2.2vw, 28px);
+        color: var(--acc);
+        margin-top: 14px;
+      }
+      .pil {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 32px;
+        margin-top: 56px;
+      }
+      .pil div {
+        border-top: 1px solid var(--ink);
+        padding-top: 18px;
+      }
+      .pil h3 {
+        font-size: 24px;
+        margin-bottom: 10px;
+      }
+      .pil p {
+        margin: 0;
+        color: var(--dim);
+        font-size: 15px;
+      }
+      @media (max-width: 900px) {
+        .pil {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 520px) {
+        .pil {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+    <section class="band doc" id="doctrine">
+      <div class="bg" id="docBg"></div>
+      <div class="wrap">
+        <div class="mono" style="color: var(--acc)">Indigenous</div>
+        <h2 style="margin-top: 14px">Built in Bharat. Built for Bharat. Ready for the World.</h2>
+        <div class="dv">Self-reliant defence technology</div>
+        <div class="pil">
+          <div>
+            <h3>Design</h3>
+            <p>
+              Airframes, electronics and software engineered in India, so they can be adapted
+              quickly.
+            </p>
+          </div>
+          <div>
+            <h3>Build</h3>
+            <p>Domestic manufacturing for a secure supply chain and shorter lead times.</p>
+          </div>
+          <div>
+            <h3>Support</h3>
+            <p>Training, maintenance and upgrades from the team that built the system.</p>
+          </div>
+          <div>
+            <h3>Export</h3>
+            <p>Proven in Indian conditions first, then offered to partner nations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <style>
+      .ct {
+        border-top: 1px solid var(--line);
+      }
+      .ct .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 48px;
+        align-items: end;
+      }
+      .ct .act {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .ct .act .mono {
+        color: var(--mute);
+      }
+      footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 22px max(5vw, 18px);
+        border-top: 1px solid var(--line);
+        color: var(--mute);
+      }
+      @media (max-width: 760px) {
+        .ct .wrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+    </style>
+    <section class="band ct" id="contact">
+      <div class="wrap">
+        <div>
+          <div class="mono" style="color: var(--acc)">
+            For armed forces, CAPF and government buyers
+          </div>
+          <h2 style="margin-top: 14px">Tell us the mission. We'll bring the system.</h2>
+          <p class="lede">
+            Request a briefing on strike drones, counter-UAS, ISR platforms or AI simulators.
+          </p>
+        </div>
+        <div class="act">
+          <a class="btn acc" href="https://igdefence.com/">Contact IG Defence</a>
+          <span class="mono">igdefence.com</span>
+        </div>
+      </div>
+    </section>
+    <footer class="mono">
+      <span>© IG Defence</span><span>For the Nation with Precision</span>
+    </footer>
+
+    <script>
+      {
+        const SC = [
+          { k: "KAL", n: 40, alt: [12400, 12900], spd: [210, 225], hdg: [32, 48], pit: [-1, 2] },
+          { k: "Skyhawk", n: 40, alt: [17800, 18100], spd: [85, 95], hdg: [96, 104], pit: [0, 1] },
+          { k: "Jaga Max", n: 40, alt: [6900, 6920], spd: [0, 1], hdg: [200, 320], pit: [0, 0] },
+          { k: "Gaja", n: 40, alt: [14100, 14300], spd: [0, 22], hdg: [250, 270], pit: [0, -3] },
+          { k: "Fleet", n: 40, alt: [30000, 31200], spd: [440, 450], hdg: [300, 300], pit: [0, 2] },
+        ];
+        const TOTAL = SC.reduce((a, s) => a + s.n, 0);
+        const src = (s, i) => `f/${s + 1}-${String(i + 1).padStart(2, "0")}.webp`;
+        const frames = [];
+        SC.forEach((s, si) => {
+          for (let i = 0; i < s.n; i++) frames.push({ s: si, src: src(si, i), img: null });
+        });
+        const $ = (id) => document.getElementById(id);
+        const cv = $("cv"),
+          cx = cv.getContext("2d");
+        let loaded = 0,
+          ready = false,
+          cur = -1;
+        const BYTES = 12180032;
+
+        function size() {
+          const d = Math.min(devicePixelRatio || 1, 2);
+          cv.width = cv.clientWidth * d;
+          cv.height = cv.clientHeight * d;
+          cur = -1;
+          tick();
+        }
+        function cover(img, a, zoom) {
+          if (!img || !img.complete || !img.naturalWidth) return false;
+          const W = cv.width,
+            H = cv.height,
+            r = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom,
+            w = img.naturalWidth * r,
+            h = img.naturalHeight * r;
+          cx.globalAlpha = a;
+          cx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+          cx.globalAlpha = 1;
+          return true;
+        }
+
+        function load(f) {
+          return new Promise((res) => {
+            const im = new Image();
+            im.decoding = "async";
+            im.onload = im.onerror = () => {
+              loaded++;
+              prog();
+              res();
+            };
+            im.src = f.src;
+            f.img = im;
+          });
+        }
+        function prog() {
+          const p = loaded / TOTAL;
+          $("bSeq").textContent = loaded + "/" + TOTAL;
+          $("bKb").textContent =
+            ((p * BYTES) / 1048576).toFixed(1) + " / " + (BYTES / 1048576).toFixed(1) + " MB";
+          if (!ready && loaded >= SC[0].n) {
+            ready = true;
+            tick();
+          }
+        }
+        (async () => {
+          const first = frames.slice(0, SC[0].n),
+            rest = frames.slice(SC[0].n);
+          await Promise.all(first.map(load));
+          for (let i = 0; i < rest.length; i += 10)
+            await Promise.all(rest.slice(i, i + 10).map(load));
+        })();
+
+        const rail = $("rail");
+        rail.innerHTML = SC.map((s, i) => `<a href="#" data-i="${i}">${s.k}</a>`).join("");
+        rail.addEventListener("click", (e) => {
+          const a = e.target.closest("a");
+          if (!a) return;
+          e.preventDefault();
+          const sec = $("sector"),
+            max = sec.offsetHeight - innerHeight;
+          scrollTo({
+            top: sec.offsetTop + (max * (+a.dataset.i + 0.08)) / SC.length,
+            behavior: "smooth",
+          });
+        });
+        let tp = "";
+        for (let d = 0; d < 720; d += 10) {
+          const v = d % 360;
+          tp += (v % 30 ? "·" : String(v).padStart(3, "0")) + " ";
+        }
+        $("tape").textContent = tp;
+
+        const chs = [...document.querySelectorAll(".ch")],
+          links = [...rail.children];
+        const lerp = (a, b, t) => a + (b - a) * t;
+        function prog01() {
+          const sec = $("sector"),
+            max = sec.offsetHeight - innerHeight;
+          return Math.min(1, Math.max(0, (scrollY - sec.offsetTop) / max));
+        }
+        function tick() {
+          const p = prog01(),
+            fpos = p * (TOTAL - 1),
+            i = Math.floor(fpos),
+            t = fpos - i,
+            f = frames[i],
+            g = frames[Math.min(TOTAL - 1, i + 1)];
+          const si = f.s,
+            local = (i - frames.findIndex((x) => x.s === si) + t) / (SC[si].n - 1);
+          const zoom = 1.04 + 0.05 * local;
+          cx.fillStyle = "#050505";
+          cx.fillRect(0, 0, cv.width, cv.height);
+          if (!cover(f.img, 1, zoom)) {
+            for (let j = i; j >= 0; j--) if (cover(frames[j].img, 1, zoom)) break;
+          }
+          if (t > 0 && g.s === si) cover(g.img, t, zoom);
+          const edge = Math.min(local, 1 - local);
+          if (si > 0 && local < 0.06)
+            ((cx.fillStyle = `rgba(5,5,5,${1 - local / 0.06})`),
+              cx.fillRect(0, 0, cv.width, cv.height));
+          if (si < SC.length - 1 && local > 0.94)
+            ((cx.fillStyle = `rgba(5,5,5,${(local - 0.94) / 0.06})`),
+              cx.fillRect(0, 0, cv.width, cv.height));
+          if (si === 0) {
+            const gr = cx.createLinearGradient(cv.width, 0, cv.width * 0.45, 0);
+            gr.addColorStop(0, "rgba(5,5,5,.72)");
+            gr.addColorStop(1, "rgba(5,5,5,0)");
+            cx.fillStyle = gr;
+            cx.fillRect(0, 0, cv.width, cv.height);
+          }
+          const s = SC[si];
+          $("hAlt").textContent = String(Math.round(lerp(s.alt[0], s.alt[1], local))).padStart(
+            5,
+            "0",
+          );
+          $("hSpd").textContent = String(Math.round(lerp(s.spd[0], s.spd[1], local))).padStart(
+            3,
+            "0",
+          );
+          const h = (Math.round(lerp(s.hdg[0], s.hdg[1], local)) + 360) % 360;
+          $("hHdg").textContent = String(h).padStart(3, "0") + "°";
+          const pt = lerp(s.pit[0], s.pit[1], local);
+          $("hPit").textContent = (pt >= 0 ? "+" : "") + pt.toFixed(1) + "°";
+          const tape = $("tape");
+          tape.style.transform = `translateX(${(-(h / 10) * tape.scrollWidth) / 72 + tape.parentNode.clientWidth / 2}px)`;
+          const L = SC.length - 1,
+            vis = si === 0 ? local < 0.97 : si === L ? local > 0.03 : edge > 0.03;
+          chs.forEach((c, k) => c.classList.toggle("on", k === si && vis));
+          links.forEach((a, k) => a.classList.toggle("on", k === si));
+          $("tCh").textContent = s.k;
+          $("tFr").textContent = String(i + 1).padStart(3, "0") + "/" + TOTAL;
+          $("tPc").textContent = String(Math.round(p * 100)).padStart(3, "0") + "%";
+          $("cue").style.opacity = p > 0.01 ? 0 : 1;
+        }
+        let raf = 0;
+        addEventListener(
+          "scroll",
+          () => {
+            if (!raf)
+              raf = requestAnimationFrame(() => {
+                raf = 0;
+                tick();
+              });
+          },
+          { passive: true },
+        );
+        const ro = new ResizeObserver(size);
+        ro.observe(cv);
+
+        /* ---------- RADAR ---------- */
+        function Radar(cv, o) {
+          const c = cv.getContext("2d"),
+            ph = document.createElement("canvas"),
+            pc = ph.getContext("2d");
+          let S = 0,
+            ang = -Math.PI / 2,
+            last = performance.now(),
+            hits = [],
+            clutter = [];
+          const G = "57,255,138",
+            RPM = o.rpm || 14;
+          const contacts = (o.contacts || []).map((k) => ({ ...k, seen: -1e9, px: 0, py: 0 }));
+          function size() {
+            const d = Math.min(devicePixelRatio || 1, 2);
+            S = Math.round(cv.clientWidth * d);
+            if (!S) return;
+            cv.width = cv.height = ph.width = ph.height = S;
+            clutter = Array.from({ length: o.small ? 60 : 180 }, () => {
+              const r = Math.pow(Math.random(), 1.8) * 0.42,
+                a = Math.random() * 6.283;
+              return { a, r, v: Math.random() };
+            });
+          }
+          new ResizeObserver(size).observe(cv);
+          function grid() {
+            const R = S / 2,
+              cx = R;
+            c.save();
+            c.translate(cx, cx);
+            c.strokeStyle = `rgba(${G},.22)`;
+            c.lineWidth = Math.max(1, S / 500);
+            for (let i = 1; i <= 4; i++) {
+              c.beginPath();
+              c.arc(0, 0, (R * 0.94 * i) / 4, 0, 6.283);
+              c.stroke();
+            }
+            c.beginPath();
+            c.moveTo(-R * 0.94, 0);
+            c.lineTo(R * 0.94, 0);
+            c.moveTo(0, -R * 0.94);
+            c.lineTo(0, R * 0.94);
+            c.stroke();
+            c.strokeStyle = `rgba(${G},.12)`;
+            c.beginPath();
+            for (let a = 0; a < 360; a += 30) {
+              if (a % 90) {
+                const t = (a * Math.PI) / 180;
+                c.moveTo(0, 0);
+                c.lineTo(Math.sin(t) * R * 0.94, -Math.cos(t) * R * 0.94);
+              }
+            }
+            c.stroke();
+            c.strokeStyle = `rgba(${G},.55)`;
+            c.beginPath();
+            for (let a = 0; a < 360; a += o.small ? 10 : 5) {
+              const t = (a * Math.PI) / 180,
+                l = a % 30 ? 0.025 : 0.05;
+              c.moveTo(Math.sin(t) * R * 0.94, -Math.cos(t) * R * 0.94);
+              c.lineTo(Math.sin(t) * R * (0.94 - l), -Math.cos(t) * R * (0.94 - l));
+            }
+            c.stroke();
+            if (!o.small) {
+              c.fillStyle = `rgba(${G},.7)`;
+              c.font = `${Math.round(S / 42)}px "IBM Plex Mono",monospace`;
+              c.textAlign = "center";
+              c.textBaseline = "middle";
+              for (let a = 0; a < 360; a += 30) {
+                const t = (a * Math.PI) / 180;
+                c.fillText(
+                  String(a).padStart(3, "0"),
+                  Math.sin(t) * R * 0.985,
+                  -Math.cos(t) * R * 0.985,
+                );
+              }
+              c.textAlign = "left";
+              c.fillStyle = `rgba(${G},.45)`;
+              for (let i = 1; i <= 4; i++)
+                c.fillText(((o.range * i) / 4).toFixed(1) + "KM", 4, (-R * 0.94 * i) / 4 + S / 60);
+            }
+            c.restore();
+          }
+          function frame(now) {
+            const dt = Math.min(0.1, (now - last) / 1000);
+            last = now;
+            if (!S) {
+              requestAnimationFrame(frame);
+              return;
+            }
+            const R = S / 2,
+              prev = ang;
+            ang += ((dt * RPM) / 60) * 6.283;
+            // phosphor decay
+            pc.globalCompositeOperation = "destination-out";
+            pc.fillStyle = `rgba(0,0,0,${Math.min(1, dt * (o.small ? 1.6 : 1.4))})`;
+            pc.fillRect(0, 0, S, S);
+            pc.globalCompositeOperation = "lighter";
+            pc.save();
+            pc.translate(R, R);
+            // sweep beam
+            const steps = 6;
+            for (let i = 0; i < steps; i++) {
+              const a0 = prev + ((ang - prev) * i) / steps,
+                a1 = prev + ((ang - prev) * (i + 1)) / steps + 0.004;
+              pc.beginPath();
+              pc.moveTo(0, 0);
+              pc.arc(0, 0, R * 0.94, a0, a1);
+              pc.closePath();
+              pc.fillStyle = `rgba(${G},.09)`;
+              pc.fill();
+            }
+            // clutter returns under the beam
+            for (const k of clutter) {
+              const d = (((k.a - prev) % 6.283) + 6.283) % 6.283;
+              if (d < ang - prev) {
+                const n = 0.25 + 0.75 * Math.random() * k.v;
+                pc.fillStyle = `rgba(${G},${0.35 * n})`;
+                const rr = k.r * R * 0.94;
+                pc.fillRect(
+                  Math.cos(k.a) * rr,
+                  Math.sin(k.a) * rr,
+                  S / 300 + (Math.random() * S) / 220,
+                  S / 300,
+                );
+              }
+            }
+            // contacts
+            for (const k of contacts) {
+              k.b += k.vb * dt;
+              k.d += k.vd * dt;
+              if (k.d > 0.9 || k.d < 0.12) k.vd *= -1;
+              const a = ((k.b - 90) * Math.PI) / 180,
+                d = (((a - prev) % 6.283) + 6.283) % 6.283;
+              if (d < ang - prev) {
+                k.seen = now;
+                k.px = Math.cos(a) * k.d * R * 0.94;
+                k.py = Math.sin(a) * k.d * R * 0.94;
+                const g = pc.createRadialGradient(k.px, k.py, 0, k.px, k.py, S / 45);
+                g.addColorStop(0, `rgba(${G},.95)`);
+                g.addColorStop(1, `rgba(${G},0)`);
+                pc.fillStyle = g;
+                pc.beginPath();
+                pc.arc(k.px, k.py, S / 45, 0, 6.283);
+                pc.fill();
+              }
+            }
+            pc.restore();
+            // compose
+            c.clearRect(0, 0, S, S);
+            const bg = c.createRadialGradient(R, R, 0, R, R, R);
+            bg.addColorStop(0, "#08170e");
+            bg.addColorStop(1, "#020604");
+            c.fillStyle = bg;
+            c.beginPath();
+            c.arc(R, R, R, 0, 6.283);
+            c.fill();
+            c.drawImage(ph, 0, 0);
+            grid();
+            c.save();
+            c.translate(R, R);
+            c.strokeStyle = `rgba(${G},.95)`;
+            c.lineWidth = Math.max(1.2, S / 260);
+            c.shadowColor = `rgb(${G})`;
+            c.shadowBlur = S / 40;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(Math.cos(ang) * R * 0.94, Math.sin(ang) * R * 0.94);
+            c.stroke();
+            c.shadowBlur = 0;
+            if (!o.small) {
+              c.font = `${Math.round(S / 44)}px "IBM Plex Mono",monospace`;
+              c.textBaseline = "middle";
+            }
+            for (const k of contacts) {
+              const age = (now - k.seen) / 1000;
+              if (age > 60 / RPM) continue;
+              const al = Math.max(0, 1 - age / (60 / RPM));
+              c.strokeStyle = `rgba(${G},${al})`;
+              c.lineWidth = 1;
+              const q = S / 34;
+              c.strokeRect(k.px - q / 2, k.py - q / 2, q, q);
+              if (!o.small) {
+                c.fillStyle = `rgba(${G},${al})`;
+                c.fillText(k.id, k.px + q * 0.8, k.py - q * 0.2);
+                c.fillStyle = `rgba(236,231,220,${al * 0.6})`;
+                c.fillText(
+                  (k.d * o.range).toFixed(1) +
+                    "km · " +
+                    String(Math.round(((k.b % 360) + 360) % 360)).padStart(3, "0"),
+                  k.px + q * 0.8,
+                  k.py + q * 0.55,
+                );
+              }
+            }
+            c.restore();
+            // glass + bezel
+            const gl = c.createRadialGradient(R * 0.7, R * 0.55, 0, R, R, R);
+            gl.addColorStop(0, "rgba(0,0,0,0)");
+            gl.addColorStop(0.75, "rgba(0,0,0,0)");
+            gl.addColorStop(1, "rgba(0,0,0,.5)");
+            c.fillStyle = gl;
+            c.beginPath();
+            c.arc(R, R, R, 0, 6.283);
+            c.fill();
+            c.strokeStyle = `rgba(${G},.35)`;
+            c.lineWidth = Math.max(1, S / 300);
+            c.beginPath();
+            c.arc(R, R, R - 1, 0, 6.283);
+            c.stroke();
+            requestAnimationFrame(frame);
+          }
+          size();
+          requestAnimationFrame(frame);
+        }
+        const FLEET = [
+          { id: "KAL", b: 42, d: 0.62, vb: 1.4, vd: 0.004 },
+          { id: "SKYHAWK", b: 118, d: 0.78, vb: -0.9, vd: -0.006 },
+          { id: "JAGA MAX", b: 205, d: 0.28, vb: 0.15, vd: 0 },
+          { id: "GAJA", b: 300, d: 0.5, vb: 0.8, vd: 0.005 },
+          { id: "IGD-05", b: 250, d: 0.86, vb: -1.1, vd: -0.003 },
+        ];
+        Radar($("bRad"), { range: 5, rpm: 16, contacts: FLEET.map((x) => ({ ...x })) });
+
+        /* ---------- OPENING SCENE ---------- */
+        const T0 = performance.now(),
+          LOG = [
+            "Powering sensors",
+            "Radar online · 5 km",
+            "Sweep calibrated",
+            "Fleet IFF · 5 contacts",
+            "Loading flight footage",
+            "Sector clear · ready",
+          ];
+        let li = 0;
+        const logEl = $("bLog");
+        const logT = setInterval(() => {
+          if (li < LOG.length) {
+            logEl.innerHTML = LOG.slice(Math.max(0, li - 3), li + 1)
+              .map((t, i, a) => (i === a.length - 1 ? "<b>▸ " + t + "</b>" : "· " + t))
+              .join("<br>");
+            li++;
+          }
+        }, 520);
+        let opened = false;
+        function openSite() {
+          if (opened) return;
+          opened = true;
+          clearInterval(logT);
+          const b = $("boot");
+          b.classList.add("out");
+          ready = true;
+          tick();
+          setTimeout(() => b.classList.add("gone"), 1300);
+        }
+        let shown = 0;
+        (function count() {
+          if (opened) return;
+          const target = Math.min(
+            ready ? 100 : Math.floor((loaded / SC[0].n) * 99),
+            Math.floor(((performance.now() - T0) / 3000) * 100),
+          );
+          if (shown < target) shown++;
+          $("bPct").textContent = shown + "%";
+          $("bBar").style.width = shown + "%";
+          if (shown >= 100) {
+            setTimeout(openSite, 450);
+            return;
+          }
+          setTimeout(count, shown < target ? 14 : 30);
+        })();
+        $("bSkip").addEventListener("click", openSite);
+        setTimeout(openSite, 12000);
+
+        /* ---------- CURSOR ---------- */
+        if (
+          matchMedia("(pointer:fine)").matches &&
+          !matchMedia("(prefers-reduced-motion:reduce)").matches
+        ) {
+          document.documentElement.classList.add("cx");
+          const cu = $("cur");
+          let mx = innerWidth / 2,
+            my = innerHeight / 2,
+            cx2 = mx,
+            cy2 = my;
+          addEventListener(
+            "pointermove",
+            (e) => {
+              mx = e.clientX;
+              my = e.clientY;
+            },
+            { passive: true },
+          );
+          document.addEventListener("pointerover", (e) => {
+            cu.classList.toggle("hot", !!e.target.closest("a,button,.card"));
+          });
+          addEventListener("pointerdown", (e) => {
+            const p = document.createElement("i");
+            p.className = "pls";
+            p.style.left = e.clientX + "px";
+            p.style.top = e.clientY + "px";
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 650);
+          });
+          (function loop() {
+            cx2 += (mx - cx2) * 0.35;
+            cy2 += (my - cy2) * 0.35;
+            cu.style.transform = `translate(${cx2}px,${cy2}px)`;
+            requestAnimationFrame(loop);
+          })();
+          addEventListener("pointerleave", () => {
+            cu.style.opacity = 0;
+          });
+          addEventListener("pointerenter", () => {
+            cu.style.opacity = 1;
+          });
+        }
+
+        setInterval(() => {
+          $("tClk").textContent = new Date().toLocaleTimeString("en-GB", {
+            timeZone: "Asia/Kolkata",
+            hour12: false,
+          });
+        }, 1000);
+
+        const CARDS = [
+          ["KAL", "KAL", "Fixed-wing delta UAV, designed and built in India.", "p/kal.webp"],
+          ["SKYHAWK", "SKYHAWK", "VTOL fixed-wing UAV for long-range missions.", "p/skyhawk.webp"],
+          ["JAGA MAX", "JAGA MAX", "Tethered drone for persistent overwatch.", "p/jaga.webp"],
+          ["GAJA", "GAJA", "Heavy-lift drone for high-altitude logistics.", "p/gaja.webp"],
+          ["JWALA", "JWALA", "Vehicle-mounted counter-UAS system.", "p/jwala.webp"],
+          ["T-SHUL", "T-SHUL", "Handheld counter-drone system.", "p/t-shul.webp"],
+        ];
+        $("cards").innerHTML = CARDS.map(
+          (c) =>
+            `<article class="card"><div style="overflow:hidden"><div class="im" role="img" aria-label="${c[1]}" style="background-image:url('${c[3]}')"><span class="mono">${c[0]}</span></div></div><div class="bd"><h3>${c[1]}</h3><p>${c[2]}</p><a class="mono" href="#contact">Request briefing →</a></div></article>`,
+        ).join("");
+        $("docBg").style.backgroundImage = "url('p/kal-wide.webp')";
+      }
+    </script>
+  </body>
+</html>
